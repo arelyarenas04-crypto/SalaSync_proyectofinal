@@ -1,0 +1,1606 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Gestión de Sala de Juntas</title>
+  <style>
+    :root {
+      --bg-page: #11151d;
+      --bg-card: #1d222c;
+      --bg-input: #171b24;
+      --border: #323948;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --header-blue: #4669a5;
+      --btn-white: #d8dee9;
+      --btn-white-text: #11151d;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #0b0e14;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-frame {
+      width: 100%;
+      max-width: 780px;
+      min-height: 100vh;
+      background-color: var(--bg-page);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.65);
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* ==================== LOGIN & REGISTRO ==================== */
+    .auth-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 32px 24px;
+    }
+
+    .auth-box {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .auth-logo {
+      width: 52px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-main);
+      margin-bottom: 14px;
+    }
+
+    .auth-title {
+      font-size: 28px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    .auth-subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+      text-align: center;
+    }
+
+    .auth-form {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .input-field-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background: var(--bg-input);
+      border: 1px solid #434c5e;
+      border-radius: 10px;
+      height: 50px;
+      padding: 0 14px;
+      transition: border-color 0.2s;
+    }
+
+    .input-field-wrap:focus-within {
+      border-color: #6b8cce;
+    }
+
+    .input-icon-left {
+      color: var(--text-muted);
+      margin-right: 12px;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .input-field-wrap input,
+    .input-field-wrap select {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-size: 15px;
+      outline: none;
+    }
+
+    .input-field-wrap select option {
+      background: var(--bg-card);
+      color: var(--text-main);
+    }
+
+    .eye-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-light {
+      width: 100%;
+      height: 46px;
+      background-color: var(--btn-white);
+      color: var(--btn-white-text);
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    .btn-light:hover {
+      background-color: #e5e9f0;
+    }
+
+    .btn-light:active {
+      transform: scale(0.99);
+    }
+
+    .auth-switch {
+      margin-top: 22px;
+      font-size: 13px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .auth-switch a {
+      color: #cbd5e1;
+      font-weight: 600;
+      text-decoration: none;
+      margin-left: 4px;
+      cursor: pointer;
+    }
+
+    .auth-switch a:hover {
+      text-decoration: underline;
+    }
+
+    .auth-error {
+      width: 100%;
+      background: var(--red-bg);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    /* ==================== TOPBAR & DASHBOARD ==================== */
+    .topbar {
+      background-color: var(--header-blue);
+      height: 52px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .topbar-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .logout-icon-btn {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logout-icon-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .dashboard-body {
+      padding: 16px 18px 80px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .profile-card {
+      background-color: var(--bg-card);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid #282f3d;
+    }
+
+    .profile-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .avatar-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background-color: #cbd5e1;
+      color: #1e293b;
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .profile-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: #f8fafc;
+      margin-bottom: 4px;
+    }
+
+    .role-chip {
+      display: inline-block;
+      background-color: #363e4e;
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .status-banner {
+      border-radius: 10px;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      border: 1px solid transparent;
+      transition: all 0.25s ease;
+    }
+
+    .status-banner.libre {
+      background-color: #162622;
+      border-color: #265645;
+    }
+
+    .status-banner.reservada {
+      background-color: #2b2114;
+      border-color: #694819;
+    }
+
+    .status-banner.ocupada {
+      background-color: #2c1719;
+      border-color: #6d2429;
+    }
+
+    .status-heading {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .status-banner.libre .status-heading { color: #34d399; }
+    .status-banner.reservada .status-heading { color: #fbbf24; }
+    .status-banner.ocupada .status-heading { color: #f87171; }
+
+    .lcd-pill {
+      background-color: #0e131a;
+      padding: 8px 18px;
+      border-radius: 8px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      border: 1px solid #2e8566;
+      color: #34d399;
+    }
+
+    .status-banner.reservada .lcd-pill {
+      border-color: #b47b22;
+      color: #fbbf24;
+    }
+
+    .status-banner.ocupada .lcd-pill {
+      border-color: #b9383f;
+      color: #f87171;
+    }
+
+    .tolerance-pill {
+      width: 100%;
+      max-width: 560px;
+      background-color: #231b12;
+      border: 1px solid #8a5a18;
+      color: #fbbf24;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .tolerance-pill.visible {
+      display: flex;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #f1f5f9;
+      margin-top: 6px;
+    }
+
+    .segmented-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background-color: var(--bg-card);
+      border: 1px solid #384152;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.2s;
+    }
+
+    .seg-btn.active {
+      background-color: #465063;
+      color: #ffffff;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+      padding: 26px 12px;
+    }
+
+    .reservations-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .res-card {
+      background-color: var(--bg-card);
+      border: 1px solid #2e3646;
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .res-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .res-user {
+      font-size: 15px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .res-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-action-btn {
+      background: transparent;
+      border: none;
+      color: #60a5fa;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-action-btn.delete {
+      color: #f87171;
+    }
+
+    .icon-action-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .res-time-bar {
+      background-color: #2b3242;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .res-time-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .res-countdown {
+      font-family: monospace;
+      font-size: 12px;
+      color: #93c5fd;
+    }
+
+    .res-bottom-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .state-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
+    .state-badge.reservada {
+      background-color: rgba(180, 120, 30, 0.25);
+      color: #fbbf24;
+    }
+
+    .state-badge.ocupada {
+      background-color: rgba(185, 50, 50, 0.25);
+      color: #f87171;
+    }
+
+    .state-badge.libre,
+    .state-badge.expirada {
+      background-color: rgba(100, 116, 139, 0.25);
+      color: #cbd5e1;
+    }
+
+    .pin-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #e2e8f0;
+      font-family: monospace;
+      letter-spacing: 0.5px;
+    }
+
+    .keypad-notice {
+      background-color: #362e1e;
+      border: 1px solid #5c4d2e;
+      color: #fde68a;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ==================== MODAL RESERVA ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background-color: #363c48;
+      border: 1px solid #4b5563;
+      border-radius: 16px;
+      padding: 22px 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 14px;
+    }
+
+    .modal-label {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .datetime-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .picker-chip {
+      background-color: #2b303a;
+      border: 1px solid #525b6c;
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .picker-chip input {
+      background: transparent;
+      border: none;
+      color: #f1f5f9;
+      font-size: 13px;
+      font-weight: 600;
+      width: 100%;
+      outline: none;
+    }
+
+    .duration-box {
+      border: 1px solid #586274;
+      border-radius: 10px;
+      padding: 10px 12px;
+      position: relative;
+      margin-bottom: 8px;
+    }
+
+    .duration-box-label {
+      position: absolute;
+      top: -9px;
+      left: 12px;
+      background-color: #363c48;
+      padding: 0 6px;
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+
+    .duration-box select {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #f8fafc;
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .duration-box select option {
+      background: #2b303a;
+      color: #f8fafc;
+    }
+
+    .duration-helper {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 20px;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .btn-cancel-link {
+      background: transparent;
+      border: none;
+      color: #e2e8f0;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 8px 10px;
+    }
+
+    .btn-confirm-pill {
+      background-color: #d8dee9;
+      color: #11151d;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .toast-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%) translateY(100%);
+      width: 100%;
+      max-width: 780px;
+      background-color: #16a34a;
+      color: #ffffff;
+      padding: 12px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      transition: transform 0.25s ease;
+      z-index: 100;
+    }
+
+    .toast-bar.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-bar.error {
+      background-color: #dc2626;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-frame">
+
+  <!-- ==================== PANTALLA 1: LOGIN ==================== -->
+  <section id="screen-login" class="screen active">
+    <div class="auth-container">
+      <div class="auth-box">
+        <div class="auth-logo" aria-hidden="true">
+          <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 4h3a2 2 0 0 1 2 2v14"></path>
+            <path d="M2 20h3"></path>
+            <path d="M13 20h9"></path>
+            <path d="M10 12v.01"></path>
+            <path d="M13 4.562v16.157a1 1 0 0 1-1.242.97L5 20V5.562a2 2 0 0 1 1.515-1.94l4-1A2 2 0 0 1 13 4.561Z"></path>
+          </svg>
+        </div>
+
+        <h1 class="auth-title">Sala de Juntas</h1>
+        <p class="auth-subtitle">Inicie sesión para continuar</p>
+
+        <div id="login-error" class="auth-error"></div>
+
+        <form id="form-login" class="auth-form">
+          <div class="input-field-wrap">
+            <span class="input-icon-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+              </svg>
+            </span>
+            <input type="email" id="login-email" placeholder="Correo electrónico" required />
+          </div>
+
+          <div class="input-field-wrap">
+            <span class="input-icon-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+            </span>
+            <input type="password" id="login-password" placeholder="Contraseña" required />
+            <button type="button" class="eye-btn" onclick="togglePasswordVisibility('login-password')" aria-label="Mostrar contraseña">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+
+          <button type="submit" class="btn-light">Iniciar Sesión</button>
+        </form>
+
+        <div class="auth-switch">
+          ¿No tiene una cuenta?
+          <a onclick="switchScreen('screen-register')">Regístrese aquí</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PANTALLA 2: REGISTRO ==================== -->
+  <section id="screen-register" class="screen">
+    <div class="auth-container">
+      <div class="auth-box">
+        <div class="auth-logo" aria-hidden="true">
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <line x1="19" x2="19" y1="8" y2="14"></line>
+            <line x1="22" x2="16" y1="11" y2="11"></line>
+          </svg>
+        </div>
+
+        <h1 class="auth-title">Crear Cuenta</h1>
+        <p class="auth-subtitle">Complete su nombre y departamento</p>
+
+        <div id="register-error" class="auth-error"></div>
+
+        <form id="form-register" class="auth-form">
+          <div class="input-field-wrap">
+            <span class="input-icon-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+            </span>
+            <input type="text" id="reg-name" placeholder="Nombre completo" required />
+          </div>
+
+          <div class="input-field-wrap">
+            <span class="input-icon-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect width="20" height="14" x="2" y="7" rx="2" ry="2"></rect>
+                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+              </svg>
+            </span>
+            <select id="reg-role" required>
+              <option value="">Puesto / Departamento</option>
+              <option value="Finanzas">Finanzas</option>
+              <option value="TI">TI</option>
+              <option value="EI">EI</option>
+              <option value="Compras">Compras</option>
+            </select>
+          </div>
+
+          <div class="input-field-wrap">
+            <span class="input-icon-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+              </svg>
+            </span>
+            <input type="email" id="reg-email" placeholder="Correo electrónico" required />
+          </div>
+
+          <div class="input-field-wrap">
+            <span class="input-icon-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+            </span>
+            <input type="password" id="reg-password" placeholder="Contraseña (mín. 4 caracteres)" minlength="4" required />
+            <button type="button" class="eye-btn" onclick="togglePasswordVisibility('reg-password')" aria-label="Mostrar contraseña">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+
+          <button type="submit" class="btn-light">Registrarme</button>
+        </form>
+
+        <div class="auth-switch">
+          ¿Ya tiene una cuenta?
+          <a onclick="switchScreen('screen-login')">Iniciar sesión</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PANTALLA 3: GESTIÓN DE SALA DE JUNTAS ==================== -->
+  <section id="screen-dashboard" class="screen">
+    <header class="topbar">
+      <span class="topbar-title">Gestión de Sala de Juntas</span>
+      <button type="button" class="logout-icon-btn" onclick="logout()" title="Cerrar sesión" aria-label="Cerrar sesión">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+          <polyline points="16 17 21 12 16 7"></polyline>
+          <line x1="21" x2="9" y1="12" y2="12"></line>
+        </svg>
+      </button>
+    </header>
+
+    <main class="dashboard-body">
+      <div class="profile-card">
+        <div class="profile-left">
+          <div class="avatar-circle" id="user-avatar">J</div>
+          <div>
+            <div class="profile-name" id="user-display-name">Johana Hernández</div>
+            <span class="role-chip" id="user-display-role">TI</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="status-banner" class="status-banner libre">
+        <div class="status-heading" id="status-heading">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+          <span id="status-label-text">LIBRE</span>
+        </div>
+
+        <div class="lcd-pill" id="lcd-pill-text">LCD: [ LIBRE ]</div>
+
+        <div class="tolerance-pill" id="tolerance-pill">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          <span id="tolerance-countdown-text">Tolerancia: 10:00</span>
+        </div>
+      </div>
+
+      <button type="button" class="btn-light" onclick="openBookingModal()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect width="18" height="18" x="3" y="4" rx="2" ry="2"></rect>
+          <line x1="16" x2="16" y1="2" y2="6"></line>
+          <line x1="8" x2="8" y1="2" y2="6"></line>
+          <line x1="3" x2="21" y1="10" y2="10"></line>
+          <line x1="12" x2="12" y1="14" y2="18"></line>
+          <line x1="10" x2="14" y1="16" y2="16"></line>
+        </svg>
+        Reservar Sala de Juntas
+      </button>
+
+      <div class="section-title">Control de Reservas en Tiempo Real</div>
+
+      <div class="segmented-tabs">
+        <button type="button" class="seg-btn active" id="btn-tab-activas" onclick="setListTab('activas')">
+          ✓ <span id="tab-activas-label">Activas (0)</span>
+        </button>
+        <button type="button" class="seg-btn" id="btn-tab-historial" onclick="setListTab('historial')">
+          ↺ <span id="tab-historial-label">Historial (0)</span>
+        </button>
+      </div>
+
+      <div id="reservations-container" class="reservations-list"></div>
+    </main>
+  </section>
+
+</div>
+
+<!-- ==================== MODAL RESERVAR SALA DE JUNTAS ==================== -->
+<div id="booking-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <h2 class="modal-title" id="modal-heading">Reservar Sala de Juntas</h2>
+    <p class="modal-label">Fecha y hora de inicio:</p>
+
+    <div class="datetime-row">
+      <div class="picker-chip">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="2">
+          <rect width="18" height="18" x="3" y="4" rx="2" ry="2"></rect>
+          <line x1="16" x2="16" y1="2" y2="6"></line>
+          <line x1="8" x2="8" y1="2" y2="6"></line>
+          <line x1="3" x2="21" y1="10" y2="10"></line>
+        </svg>
+        <input type="date" id="modal-date" />
+      </div>
+
+      <div class="picker-chip">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <input type="time" id="modal-time" />
+      </div>
+    </div>
+
+    <p class="modal-label">Duración (minutos o horas):</p>
+    <div class="duration-box">
+      <span class="duration-box-label">Seleccione duración</span>
+      <select id="modal-duration" onchange="updateDurationHelper()">
+        <option value="30">30 min</option>
+        <option value="45">45 min</option>
+        <option value="50">50 min</option>
+        <option value="60" selected>1 h</option>
+        <option value="75">1 h 15 min</option>
+        <option value="90">1 h 30 min</option>
+        <option value="105">1 h 45 min</option>
+        <option value="120">2 h</option>
+        <option value="135">2 h 15 min</option>
+        <option value="150">2 h 30 min</option>
+        <option value="180">3 h</option>
+      </select>
+    </div>
+    <p class="duration-helper" id="modal-duration-helper">Duración exacta: 60 minutos</p>
+
+    <div class="modal-footer">
+      <button type="button" class="btn-cancel-link" onclick="closeBookingModal()">Cancelar</button>
+      <button type="button" class="btn-confirm-pill" onclick="confirmBooking()">Confirmar Reserva</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SNACKBAR ==================== -->
+<div id="toast-bar" class="toast-bar"></div>
+
+<script>
+  const PARTICLE_DEVICE_ID = "0a10aced202194944a08fb50";
+  const PARTICLE_ACCESS_TOKEN = "ebc838b5a8b9d33cc4f0450a5f56754f6492e380";
+
+  let users = JSON.parse(localStorage.getItem("sj_users")) || [];
+  let currentUser = JSON.parse(localStorage.getItem("sj_current_user")) || null;
+  let reservations = JSON.parse(localStorage.getItem("sj_reservations")) || [];
+
+  let activeListTab = "activas";
+  let editingReservationId = null;
+
+  let lastSentState = "";
+  let lastSentPin = "";
+  let lastSentDur = 0;
+  let isSyncingToCloud = false;
+  let hwTransitionLockUntil = 0;
+
+  function switchScreen(screenId) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById(screenId).classList.add("active");
+    document.getElementById("login-error").style.display = "none";
+    document.getElementById("register-error").style.display = "none";
+  }
+
+  function togglePasswordVisibility(inputId) {
+    const inp = document.getElementById(inputId);
+    inp.type = inp.type === "password" ? "text" : "password";
+  }
+
+  function showToast(message, isError = false) {
+    const toast = document.getElementById("toast-bar");
+    toast.textContent = message;
+    toast.className = "toast-bar show" + (isError ? " error" : "");
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => {
+      toast.className = "toast-bar";
+    }, 3500);
+  }
+
+  document.getElementById("form-register").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = document.getElementById("reg-name").value.trim();
+    const role = document.getElementById("reg-role").value;
+    const email = document.getElementById("reg-email").value.trim().toLowerCase();
+    const password = document.getElementById("reg-password").value;
+
+    const errEl = document.getElementById("register-error");
+    if (users.some(u => u.email === email)) {
+      errEl.textContent = "Este correo electrónico ya está registrado.";
+      errEl.style.display = "block";
+      return;
+    }
+
+    const newUser = {
+      id: "usr_" + Date.now(),
+      name,
+      role,
+      email,
+      password
+    };
+
+    users.push(newUser);
+    localStorage.setItem("sj_users", JSON.stringify(users));
+
+    currentUser = newUser;
+    localStorage.setItem("sj_current_user", JSON.stringify(currentUser));
+    openDashboard();
+  });
+
+  document.getElementById("form-login").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const email = document.getElementById("login-email").value.trim().toLowerCase();
+    const password = document.getElementById("login-password").value;
+
+    const errEl = document.getElementById("login-error");
+    const found = users.find(u => u.email === email && u.password === password);
+
+    if (!found) {
+      errEl.textContent = "Correo o contraseña incorrectos.";
+      errEl.style.display = "block";
+      return;
+    }
+
+    currentUser = found;
+    localStorage.setItem("sj_current_user", JSON.stringify(currentUser));
+    openDashboard();
+  });
+
+  function logout() {
+    currentUser = null;
+    localStorage.removeItem("sj_current_user");
+    switchScreen("screen-login");
+  }
+
+  function openDashboard() {
+    const initial = (currentUser.name || "U").trim().charAt(0).toUpperCase();
+    document.getElementById("user-avatar").textContent = initial;
+    document.getElementById("user-display-name").textContent = currentUser.name;
+    document.getElementById("user-display-role").textContent = currentUser.role;
+    switchScreen("screen-dashboard");
+    tickSystem();
+    pollParticleStatus();
+  }
+
+  function openBookingModal(existingId = null) {
+    editingReservationId = existingId;
+    const now = new Date();
+
+    if (existingId) {
+      const target = reservations.find(r => r.id === existingId);
+      if (!target) return;
+      document.getElementById("modal-heading").textContent = "Editar Reserva";
+      const d = new Date(target.startTime);
+      document.getElementById("modal-date").value = toInputDate(d);
+      document.getElementById("modal-time").value = toInputTime(d);
+      const durSelect = document.getElementById("modal-duration");
+      if (![...durSelect.options].some(o => o.value === String(target.durationMin))) {
+        const opt = document.createElement("option");
+        opt.value = String(target.durationMin);
+        opt.textContent = `${target.durationMin} min`;
+        durSelect.appendChild(opt);
+      }
+      durSelect.value = String(target.durationMin);
+    } else {
+      document.getElementById("modal-heading").textContent = "Reservar Sala de Juntas";
+      document.getElementById("modal-date").value = toInputDate(now);
+      document.getElementById("modal-time").value = toInputTime(now);
+      document.getElementById("modal-duration").value = "60";
+    }
+
+    updateDurationHelper();
+    document.getElementById("booking-modal").classList.add("open");
+  }
+
+  function closeBookingModal() {
+    editingReservationId = null;
+    document.getElementById("booking-modal").classList.remove("open");
+  }
+
+  function updateDurationHelper() {
+    const mins = parseInt(document.getElementById("modal-duration").value, 10);
+    document.getElementById("modal-duration-helper").textContent = `Duración exacta: ${mins} minutos`;
+  }
+
+  function toInputDate(d) {
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    const dd = String(d.getDate()).padStart(2, "0");
+    return `${yyyy}-${mm}-${dd}`;
+  }
+
+  function toInputTime(d) {
+    const hh = String(d.getHours()).padStart(2, "0");
+    const min = String(d.getMinutes()).padStart(2, "0");
+    return `${hh}:${min}`;
+  }
+
+  function generateUniquePin() {
+    const used = reservations
+      .filter(r => r.status === "Reservada" || r.status === "Ocupada")
+      .map(r => r.pin);
+    let pin;
+    do {
+      pin = String(Math.floor(1000 + Math.random() * 9000));
+    } while (used.includes(pin));
+    return pin;
+  }
+
+  function confirmBooking() {
+    const dateVal = document.getElementById("modal-date").value;
+    const timeVal = document.getElementById("modal-time").value;
+    const durationMin = parseInt(document.getElementById("modal-duration").value, 10);
+
+    if (!dateVal || !timeVal) {
+      return showToast("Selecciona fecha y hora de inicio.", true);
+    }
+
+    const nowTs = Date.now();
+    let startTime = new Date(`${dateVal}T${timeVal}:00`).getTime();
+
+    if (Math.abs(nowTs - startTime) <= 60000 && startTime <= nowTs) {
+      startTime = nowTs;
+    }
+
+    const endTime = startTime + durationMin * 60000;
+
+    if (endTime <= nowTs) {
+      return showToast("El horario seleccionado ya finalizó.", true);
+    }
+
+    const overlap = reservations.some(r => {
+      if (editingReservationId && r.id === editingReservationId) return false;
+      if (r.status !== "Reservada" && r.status !== "Ocupada") return false;
+      return startTime < r.endTime && endTime > r.startTime;
+    });
+
+    if (overlap) {
+      return showToast("Ya existe una reserva en ese horario.", true);
+    }
+
+    if (editingReservationId) {
+      const target = reservations.find(r => r.id === editingReservationId);
+      if (target) {
+        target.startTime = startTime;
+        target.endTime = endTime;
+        target.durationMin = durationMin;
+        target.status = "Reservada";
+        target.pinValidated = false;
+        target.toleranceStartTime = (nowTs >= startTime) ? nowTs : null;
+        if (!target.pin || target.pin === "----") {
+          target.pin = generateUniquePin();
+        }
+        lastSentState = "";
+        lastSentPin = "";
+        lastSentDur = 0;
+        if (nowTs >= startTime) {
+          hwTransitionLockUntil = nowTs + 4000;
+        }
+        saveReservations();
+        closeBookingModal();
+        showToast(`Reserva actualizada. PIN único: ${target.pin}`);
+        tickSystem();
+      }
+      return;
+    }
+
+    const pin = generateUniquePin();
+    const startsNow = (nowTs >= startTime);
+    const newReservation = {
+      id: "res_" + nowTs,
+      userId: currentUser.id,
+      userName: currentUser.name,
+      userRole: currentUser.role,
+      startTime,
+      endTime,
+      durationMin,
+      pin,
+      status: "Reservada",
+      pinValidated: false,
+      toleranceStartTime: startsNow ? nowTs : null
+    };
+
+    lastSentState = "";
+    lastSentPin = "";
+    lastSentDur = 0;
+    if (startsNow) {
+      hwTransitionLockUntil = nowTs + 4000;
+    }
+
+    reservations.unshift(newReservation);
+    saveReservations();
+    closeBookingModal();
+    activeListTab = "activas";
+    setListTab("activas");
+    showToast(`¡Reserva creada! PIN único: ${pin}`);
+    tickSystem();
+  }
+
+  function deleteReservation(id) {
+    reservations = reservations.filter(r => r.id !== id);
+    const now = Date.now();
+    const stillActive = reservations.some(r =>
+      (r.status === "Reservada" || r.status === "Ocupada") &&
+      now >= r.startTime && now < r.endTime
+    );
+
+    lastSentState = "";
+    lastSentPin = "";
+    lastSentDur = 0;
+    hwTransitionLockUntil = now + 2000;
+    saveReservations();
+    showToast("Reserva eliminada.");
+    tickSystem();
+
+    if (!stillActive) {
+      isSyncingToCloud = false;
+      syncWithParticle("LIBRE", "0000", 60);
+    }
+  }
+
+  function saveReservations() {
+    localStorage.setItem("sj_reservations", JSON.stringify(reservations));
+  }
+
+  function setListTab(tab) {
+    activeListTab = tab;
+    document.getElementById("btn-tab-activas").classList.toggle("active", tab === "activas");
+    document.getElementById("btn-tab-historial").classList.toggle("active", tab === "historial");
+    tickSystem();
+  }
+
+  function formatShortDateTime(ts) {
+    const d = new Date(ts);
+    const dd = String(d.getDate()).padStart(2, "0");
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    const hh = String(d.getHours()).padStart(2, "0");
+    const min = String(d.getMinutes()).padStart(2, "0");
+    return `${dd}/${mm} • ${hh}:${min}`;
+  }
+
+  function formatOnlyTime(ts) {
+    const d = new Date(ts);
+    return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  }
+
+  function formatMMSS(ms) {
+    if (ms <= 0) return "00:00";
+    const totalSec = Math.floor(ms / 1000);
+    const mins = Math.floor(totalSec / 60);
+    const secs = totalSec % 60;
+    return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  }
+
+  function tickSystem() {
+    const now = Date.now();
+    const TOLERANCE_MS = 10 * 60 * 1000;
+    let changed = false;
+    let currentBannerState = "LIBRE";
+    let currentBannerPin = "0000";
+    let currentRemainingMins = 60;
+    let toleranceRemainingMs = null;
+
+    reservations.forEach(r => {
+      if (r.status === "Expirada" || r.status === "Libre") return;
+
+      if (now >= r.endTime) {
+        r.status = "Libre";
+        r.pin = "----";
+        r.toleranceStartTime = null;
+        changed = true;
+        return;
+      }
+
+      if (now < r.startTime) {
+        r.status = "Reservada";
+        return;
+      }
+
+      if (r.status === "Ocupada" || r.pinValidated) {
+        r.status = "Ocupada";
+        r.pinValidated = true;
+        currentBannerState = "OCUPADA";
+        currentBannerPin = r.pin;
+        currentRemainingMins = Math.max(1, Math.ceil((r.endTime - now) / 60000));
+        return;
+      }
+
+      if (!r.toleranceStartTime) {
+        r.toleranceStartTime = now;
+        hwTransitionLockUntil = now + 4500;
+        lastSentState = "";
+        changed = true;
+      }
+
+      const elapsed = now - r.toleranceStartTime;
+      if (elapsed >= TOLERANCE_MS) {
+        r.status = "Expirada";
+        r.pin = "----";
+        r.toleranceStartTime = null;
+        changed = true;
+      } else {
+        r.status = "Reservada";
+        currentBannerState = "RESERVADA";
+        currentBannerPin = r.pin;
+        currentRemainingMins = r.durationMin || 60;
+        toleranceRemainingMs = TOLERANCE_MS - elapsed;
+      }
+    });
+
+    if (changed) saveReservations();
+
+    renderBanner(currentBannerState, toleranceRemainingMs);
+    syncWithParticle(currentBannerState, currentBannerPin, currentRemainingMins);
+    renderReservationsList(now, TOLERANCE_MS);
+  }
+
+  function renderBanner(state, toleranceMs) {
+    const banner = document.getElementById("status-banner");
+    const labelText = document.getElementById("status-label-text");
+    const lcdPill = document.getElementById("lcd-pill-text");
+    const tolPill = document.getElementById("tolerance-pill");
+    const tolText = document.getElementById("tolerance-countdown-text");
+
+    banner.classList.remove("libre", "reservada", "ocupada");
+
+    if (state === "OCUPADA") {
+      banner.classList.add("ocupada");
+      labelText.textContent = "OCUPADA";
+      lcdPill.textContent = "LCD: [ OCUPADA ]";
+      tolPill.classList.remove("visible");
+    } else if (state === "RESERVADA") {
+      banner.classList.add("reservada");
+      labelText.textContent = "RESERVADA";
+      lcdPill.textContent = "LCD: [ RESERVADA ]";
+      tolPill.classList.add("visible");
+      tolText.textContent = `Tolerancia: ${formatMMSS(toleranceMs || 0)}`;
+    } else {
+      banner.classList.add("libre");
+      labelText.textContent = "LIBRE";
+      lcdPill.textContent = "LCD: [ LIBRE ]";
+      tolPill.classList.remove("visible");
+    }
+  }
+
+  function renderReservationsList(now, toleranceMs) {
+    const activeItems = reservations.filter(r =>
+      (r.status === "Reservada" || r.status === "Ocupada") && now < r.endTime
+    );
+    const historyItems = reservations.filter(r =>
+      !(r.status === "Reservada" || r.status === "Ocupada") || now >= r.endTime
+    );
+
+    document.getElementById("tab-activas-label").textContent = `Activas (${activeItems.length})`;
+    document.getElementById("tab-historial-label").textContent = `Historial (${historyItems.length})`;
+
+    const listEl = document.getElementById("reservations-container");
+    const sourceList = activeListTab === "activas" ? activeItems : historyItems;
+
+    if (sourceList.length === 0) {
+      listEl.innerHTML = `<div class="empty-state">${
+        activeListTab === "activas"
+          ? "No hay reservas activas o próximas."
+          : "No hay registros en el historial."
+      }</div>`;
+      return;
+    }
+
+    listEl.innerHTML = sourceList.map(r => {
+      const isOwner = currentUser && r.userId === currentUser.id;
+      const pinDisplay = (r.status === "Expirada" || r.status === "Libre")
+        ? "----"
+        : (isOwner ? r.pin : "••••");
+
+      const badgeClass = r.status.toLowerCase();
+
+      let timeHint = "";
+      if (r.status === "Reservada") {
+        if (now < r.startTime) {
+          timeHint = `Inicia en ${formatMMSS(r.startTime - now)}`;
+        } else {
+          const tolStart = r.toleranceStartTime || r.startTime;
+          timeHint = `Restante: ${formatMMSS((tolStart + toleranceMs) - now)}`;
+        }
+      } else if (r.status === "Ocupada") {
+        timeHint = `Fin en ${formatMMSS(r.endTime - now)}`;
+      }
+
+      const showKeypadBox = (r.status === "Reservada" && now >= r.startTime && now < r.endTime);
+
+      return `
+        <div class="res-card">
+          <div class="res-card-top">
+            <div class="res-user">${escapeHtml(r.userName)}</div>
+            <div class="res-actions">
+              <span class="role-chip">${escapeHtml(r.userRole)}</span>
+              ${isOwner && activeListTab === "activas" ? `
+                <button type="button" class="icon-action-btn" onclick="openBookingModal('${r.id}')" title="Editar reserva">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path>
+                  </svg>
+                </button>
+                <button type="button" class="icon-action-btn delete" onclick="deleteReservation('${r.id}')" title="Eliminar reserva">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 6h18"></path>
+                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                  </svg>
+                </button>
+              ` : ""}
+            </div>
+          </div>
+
+          <div class="res-time-bar">
+            <div class="res-time-left">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#93c5fd" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              <span>${formatShortDateTime(r.startTime)} - ${formatOnlyTime(r.endTime)}</span>
+            </div>
+            ${timeHint ? `<span class="res-countdown">${timeHint}</span>` : ""}
+          </div>
+
+          <div class="res-bottom-row">
+            <span class="state-badge ${badgeClass}">${r.status}</span>
+            <span class="pin-label">PIN: ${pinDisplay}</span>
+          </div>
+
+          ${showKeypadBox ? `
+            <div class="keypad-notice">
+              <span>⌨️</span>
+              <span>Ingrese su PIN privado en el teclado matricial físico de la puerta para ocupar la sala</span>
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }).join("");
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  async function syncWithParticle(state, pin, durationMin) {
+    if (!PARTICLE_DEVICE_ID || !PARTICLE_ACCESS_TOKEN) return;
+    if (isSyncingToCloud) return;
+    if (state === lastSentState && pin === lastSentPin && durationMin === lastSentDur) return;
+
+    isSyncingToCloud = true;
+    hwTransitionLockUntil = Date.now() + 3500;
+    try {
+      const headers = {
+        "Content-Type": "application/x-www-form-urlencoded",
+        "Authorization": `Bearer ${PARTICLE_ACCESS_TOKEN}`
+      };
+
+      await fetch(`https://api.particle.io/v1/devices/${PARTICLE_DEVICE_ID}/setDuracion`, {
+        method: "POST",
+        headers,
+        body: `args=${encodeURIComponent(String(durationMin))}`
+      });
+
+      await fetch(`https://api.particle.io/v1/devices/${PARTICLE_DEVICE_ID}/setPin`, {
+        method: "POST",
+        headers,
+        body: `args=${encodeURIComponent(pin)}`
+      });
+
+      await fetch(`https://api.particle.io/v1/devices/${PARTICLE_DEVICE_ID}/setEstado`, {
+        method: "POST",
+        headers,
+        body: `args=${encodeURIComponent(state)}`
+      });
+
+      lastSentState = state;
+      lastSentPin = pin;
+      lastSentDur = durationMin;
+      hwTransitionLockUntil = Date.now() + 2500;
+    } catch (_) {
+    } finally {
+      isSyncingToCloud = false;
+    }
+  }
+
+  async function pollParticleStatus() {
+    if (!currentUser || !PARTICLE_DEVICE_ID || !PARTICLE_ACCESS_TOKEN || isSyncingToCloud) return;
+    if (Date.now() < hwTransitionLockUntil) return;
+
+    try {
+      const url = `https://api.particle.io/v1/devices/${PARTICLE_DEVICE_ID}/estadoSala?_t=${Date.now()}`;
+      const res = await fetch(url, {
+        cache: "no-store",
+        headers: {
+          "Authorization": `Bearer ${PARTICLE_ACCESS_TOKEN}`
+        }
+      });
+      const data = await res.json();
+      const hwState = String(data.result || "").trim().toUpperCase();
+
+      if (!hwState) return;
+
+      const now = Date.now();
+      let updated = false;
+
+      reservations.forEach(r => {
+        if (r.status === "Expirada" || r.status === "Libre") return;
+        if (now < r.startTime || now >= r.endTime) return;
+
+        if (hwState === "OCUPADA") {
+          if (r.status === "Reservada" && !r.pinValidated) {
+            r.pinValidated = true;
+            r.status = "Ocupada";
+            r.toleranceStartTime = null;
+            lastSentState = "OCUPADA";
+            lastSentPin = r.pin;
+            updated = true;
+          }
+        } else if (hwState === "LIBRE") {
+          if (r.status === "Ocupada" || r.pinValidated || (lastSentState === "RESERVADA" && r.toleranceStartTime && (now - r.toleranceStartTime > 4000))) {
+            r.status = "Libre";
+            r.pin = "----";
+            r.pinValidated = false;
+            r.toleranceStartTime = null;
+            lastSentState = "LIBRE";
+            lastSentPin = "0000";
+            lastSentDur = 60;
+            updated = true;
+          }
+        }
+      });
+
+      if (updated) {
+        saveReservations();
+        tickSystem();
+      }
+    } catch (_) {}
+  }
+
+  setInterval(() => {
+    if (currentUser) tickSystem();
+  }, 1000);
+
+  setInterval(() => {
+    pollParticleStatus();
+  }, 1500);
+
+  if (currentUser) {
+    openDashboard();
+  }
+</script>
+</body>
+</html>
